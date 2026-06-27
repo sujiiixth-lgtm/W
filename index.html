@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Love Letter</title>
+    <style>
+        :root {
+            --bg-color: #ff8da1;
+            --envelope-color: #f3e5ab;
+            --envelope-dark: #e6d594;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: var(--bg-color);
+            overflow: hidden;
+            font-family: 'Georgia', serif;
+            user-select: none; /* Prevents text selection highlights while holding */
+            -webkit-user-select: none;
+            position: relative;
+        }
+
+        /* Floating Hearts Container */
+        .hearts-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none; /* Allows clicks to pass through to the envelope */
+        }
+
+        /* CSS Heart Shapes */
+        .heart {
+            position: absolute;
+            bottom: -50px;
+            background-color: #d11a2a; /* Crimson dark red like the video */
+            display: inline-block;
+            height: 30px;
+            width: 30px;
+            transform: rotate(-45deg);
+            opacity: 0.6;
+            animation: floatUp 8s linear infinite;
+        }
+
+        .heart::before,
+        .heart::after {
+            content: "";
+            background-color: #d11a2a;
+            border-radius: 50%;
+            height: 30px;
+            position: absolute;
+            width: 30px;
+        }
+
+        .heart::before {
+            top: -15px;
+            left: 0;
+        }
+
+        .heart::after {
+            left: 15px;
+            top: 0;
+        }
+
+        /* Float Up Animation */
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) rotate(-45deg) scale(0.5);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.7;
+            }
+            90% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(-110vh) rotate(-45deg) scale(1);
+                opacity: 0;
+            }
+        }
+
+        /* Envelope Container */
+        ..container {
+    position: relative;
+    z-index: 10;
+    cursor: pointer;
+    /* Runs a continuous 3-second floating loop */
+    animation: gentleFloat 3s ease-in-out infinite; 
+}
+
+/* Continuous floating loop */
+@keyframes gentleFloat {
+    0% {
+        transform: translateY(30px);
+    }
+    50% {
+        transform: translateY(15px); /* Drifts up 15px */
+    }
+    100% {
+        transform: translateY(30px);
+    }
+}
+
+
+        .envelope-wrapper {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            background-color: var(--envelope-color);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            border-bottom-left-radius: 6px;
+            border-bottom-right-radius: 6px;
+        }
+
+        /* Envelope Front Flaps */
+        .envelope-wrapper::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 0;
+            height: 0;
+            border-top: 100px solid transparent;
+            border-right: 150px solid var(--envelope-dark);
+            border-bottom: 100px solid var(--envelope-dark);
+            border-left: 150px solid transparent;
+            z-index: 3;
+            border-bottom-left-radius: 6px;
+            border-bottom-right-radius: 6px;
+        }
+
+        .envelope-wrapper::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-top: 100px solid transparent;
+            border-right: 150px solid transparent;
+            border-bottom: 100px solid var(--envelope-color);
+            border-left: 150px solid var(--envelope-color);
+            z-index: 3;
+            border-bottom-left-radius: 6px;
+            border-bottom-right-radius: 6px;
+        }
+
+        /* Top Opening Flap */
+        .lid {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-top: 110px solid var(--envelope-color);
+            border-right: 150px solid transparent;
+            border-bottom: 0 solid transparent;
+            border-left: 150px solid transparent;
+            transform-origin: top;
+            transition: transform 0.4s ease-in-out;
+            z-index: 4;
+        }
+
+        /* The Letter Inside */
+        .letter {
+            position: absolute;
+            bottom: 0;
+            left: 15px;
+            width: 270px;
+            height: 220px;
+            background-color: #ffffff;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            border-radius: 4px;
+            z-index: 2;
+            transition: transform 0.5s ease-in-out;
+            padding: 15px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            text-align: center;
+        }
+
+        .letter p {
+            margin: 5px 0;
+            font-size: 15px;
+            color: #333333;
+            font-weight: 600;
+        }
+
+        /* GIF Styling */
+        .cute-gif {
+            width: 80px;
+            height: auto;
+            margin-top: 10px;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        /* Instruction Text Layer */
+        .instruction {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 18px;
+            font-weight: bold;
+            color: #000000;
+            z-index: 15; /* Keeps it active over everything until pressed */
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+            width: 100%;
+            text-align: center;
+        }
+
+        /* Active / "Held Down" States */
+        .container.open .lid {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .container.open .letter {
+            transform: translateY(-130px);
+        }
+
+        .container.open .cute-gif {
+            opacity: 1;
+        }
+
+        .container.open + .instruction {
+            opacity: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hearts-background" id="heartsBg"></div>
+
+    <div class="container" id="envelopeContainer">
+        <div class="lid"></div>
+        <div class="envelope-wrapper">
+            <div class="letter">
+                <p>anusriye,ink veyya ingne terak indakan,nmk padathe pole avan njn redy an ..</p>
+                <p>I love you anusriyee! ❤️</p>
+                <img class="cute-gif" src="khóc.webp" alt="Cute crying bear animation">
+            </div>
+        </div>
+    </div>
+    <div class="instruction" id="instructionText">Place your hand here</div>
+
+    <script>
+        const container = document.getElementById('envelopeContainer');
+
+        // Envelope Interactivity
+        function openEnvelope() {
+            container.classList.add('open');
+        }
+
+        function closeEnvelope() {
+            container.classList.remove('open');
+        }
+
+        container.addEventListener('mousedown', openEnvelope);
+        window.addEventListener('mouseup', closeEnvelope);
+        container.addEventListener('mouseleave', closeEnvelope);
+
+        container.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            openEnvelope();
+        });
+        container.addEventListener('touchend', closeEnvelope);
+        container.addEventListener('touchcancel', closeEnvelope);
+
+        // Dynamic Moving Love Symbols Generator
+        const heartsBg = document.getElementById('heartsBg');
+        
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            
+            // Randomize position across width of screen
+            heart.style.left = Math.random() * 100 + 'vw';
+            
+            // Randomize timing variables to make it natural
+            const duration = Math.random() * 4 + 6; // between 6s and 10s
+            const sizeRandom = Math.random() * 0.6 + 0.4; // scale multiplier
+            
+            heart.style.animationDuration = duration + 's';
+            heart.style.transform = `rotate(-45deg) scale(${sizeRandom})`;
+            
+            heartsBg.appendChild(heart);
+
+            // Clean up old elements out of view
+            setTimeout(() => {
+                heart.remove();
+            }, duration * 1000);
+        }
+
+        // Generate a new heart every 400 milliseconds
+        setInterval(createHeart, 400);
+    </script>
+
+</body>
+</html>
